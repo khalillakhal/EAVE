@@ -3,18 +3,6 @@
 A Dynamic Island-style app for the Mac notch: hover the notch and it expands into
 a media player, the weather, a file shelf and a quick timer.
 
-## Build and run
-
-Needs macOS 14 or later and Xcode (or the Command Line Tools: `xcode-select --install`).
-
-```bash
-cd Eave
-./build.sh run
-```
-
-This produces `build/Eave.app` and launches it. Move it to /Applications if you
-want to keep it. To quit, right-click the open island.
-
 ## How to install
 
 You need a Mac with an Apple chip (M1 or newer) and macOS 14 or newer.
@@ -29,6 +17,17 @@ You need a Mac with an Apple chip (M1 or newer) and macOS 14 or newer.
 Point at the notch to open Eave. To change page, swipe sideways with two fingers.
 To quit, right-click the open island.
 
+## Build and run
+
+Needs macOS 14 or later and Xcode (or the Command Line Tools: `xcode-select --install`).
+
+```bash
+cd Eave
+./build.sh run
+```
+
+This produces `build/Eave.app` and launches it. Move it to /Applications if you
+want to keep it. To quit, right-click the open island.
 
 ## Permissions macOS will ask for
 
@@ -48,6 +47,8 @@ The app is signed ad hoc, so macOS may ask again after each rebuild.
 - Works on Macs without a notch as a pill at the top centre of the screen.
 - **Banners:** a track change or a battery event (charging, on battery, 20% left) drops a
   short banner below the notch, with a quick squish of the island.
+- **Headphones:** a banner when AirPods, other Bluetooth headphones or speakers, or wired headphones
+  connect. It shows the battery too, if the device shares it with macOS.
 - **Glow:** while music plays the island glows in the artwork's average colour.
 - **Clipboard tab:** the last 12 pieces of text you copied; click one to copy it again.
   Kept in memory only, but it shows anything you copy, passwords included.
@@ -99,4 +100,5 @@ island. Eave has no menu-bar icon, because the island would cover it.
 | `Weather.swift` | Location, forecast loading, weather card |
 | `ForecastData.swift` | Reading the weather data |
 | `AudioOutput.swift` | Current sound output and switching it |
+| `Headphones.swift`, `HeadphonesData.swift` | Battery of headphones that connect |
 | `Settings.swift` | Remembered choices |
