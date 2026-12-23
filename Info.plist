@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key><string>Eave</string>
+    <key>CFBundleDisplayName</key><string>Eave</string>
+    <key>CFBundleIdentifier</key><string>local.eave.app</string>
+    <key>CFBundleExecutable</key><string>Eave</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>0.6.3</string>
+    <key>CFBundleVersion</key><string>10</string>
+    <key>LSMinimumSystemVersion</key><string>14.0</string>
+    <key>LSUIElement</key><true/>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>NSAppleEventsUsageDescription</key>
+    <string>Eave reads what is playing in Spotify and Music and sends play, pause and skip commands.</string>
+    <key>NSLocationUsageDescription</key>
+    <string>Eave shows the weather where you are.</string>
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>Eave shows the weather where you are.</string>
+</dict>
+</plist>
