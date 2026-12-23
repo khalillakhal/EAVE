@@ -112,6 +112,14 @@ final class IslandController {
         battery.onAlert = { [weak self] symbol, text, tint in
             self?.banners.show(symbol: symbol, text: text, tint: tint, seconds: 5)
         }
+        output.onConnect = { [weak self] name, uid, isWired in
+            guard let banners = self?.banners else { return }
+            let symbol = HeadphonesData.symbol(name: name, isWired: isWired)
+            let id = banners.show(symbol: symbol, text: isWired ? "Headphones" : name, seconds: 7)
+            if !isWired {
+                HeadphonesBattery.read(uid: uid, name: name) { banners.setPercent($0, on: id) }
+            }
+        }
 
         media.start()
         battery.start()

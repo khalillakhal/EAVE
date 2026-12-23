@@ -6,7 +6,24 @@ final class AudioOutputModel: ObservableObject {
     @Published var name = ""
     @Published var symbol = "speaker.wave.2.fill"
 
-    private struct Device { let id: AudioDeviceID; let name: String; let transport: UInt32 }
+    /// Called with (name, uid, is wired) when headphones or a Bluetooth speaker connect.
+    var onConnect: ((String, String, Bool) -> Void)?
+
+    private struct Device {
+        let id: AudioDeviceID
+        let name: String
+        let uid: String
+        let transport: UInt32
+
+        var isBluetooth: Bool {
+            transport == kAudioDeviceTransportTypeBluetooth || transport == kAudioDeviceTransportTypeBluetoothLE
+        }
+        /// The Mac's headphone socket, which appears only while something is plugged in.
+        var isWiredHeadphones: Bool { uid.contains("BuiltInHeadphone") }
+    }
+
+    private var connected: Set<String> = []
+    private var disconnectedAt: [String: Date] = [:]
 
     func start() {
         refresh()
@@ -14,6 +31,27 @@ final class AudioOutputModel: ObservableObject {
         AudioObjectAddPropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &address, .main) {
             [weak self] _, _ in self?.refresh()
         }
+
+        connected = Set(Self.outputs().filter { $0.isBluetooth || $0.isWiredHeadphones }.map(\.uid))
+        var devices = Self.address(kAudioHardwarePropertyDevices)
+        AudioObjectAddPropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &devices, .main) {
+            [weak self] _, _ in
+            self?.checkConnections()
+            // A new device can be listed a moment before it is ready to play sound.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { self?.checkConnections() }
+        }
+    }
+
+    private func checkConnections() {
+        let devices = Self.outputs().filter { $0.isBluetooth || $0.isWiredHeadphones }
+        let uids = Set(devices.map(\.uid))
+        for uid in connected.subtracting(uids) { disconnectedAt[uid] = Date() }
+        for device in devices where !connected.contains(device.uid) {
+            // Bluetooth can drop out and return, for example when a call starts using the microphone.
+            if let left = disconnectedAt[device.uid], Date().timeIntervalSince(left) < 10 { continue }
+            onConnect?(device.name, device.uid, device.isWiredHeadphones)
+        }
+        connected = uids
     }
 
     func switchToNext() {
@@ -75,12 +113,17 @@ final class AudioOutputModel: ObservableObject {
             var transportAddress = address(kAudioDevicePropertyTransportType)
             AudioObjectGetPropertyData(id, &transportAddress, 0, nil, &transportSize, &transport)
 
-            var name: Unmanaged<CFString>?
-            var nameSize = UInt32(MemoryLayout<Unmanaged<CFString>?>.size)
-            var nameAddress = address(kAudioObjectPropertyName)
-            guard AudioObjectGetPropertyData(id, &nameAddress, 0, nil, &nameSize, &name) == noErr,
-                  let name else { return nil }
-            return Device(id: id, name: name.takeRetainedValue() as String, transport: transport)
+            guard let name = string(id, kAudioObjectPropertyName) else { return nil }
+            return Device(id: id, name: name, uid: string(id, kAudioDevicePropertyDeviceUID) ?? "",
+                          transport: transport)
         }
+    }
+
+    private static func string(_ id: AudioDeviceID, _ selector: AudioObjectPropertySelector) -> String? {
+        var value: Unmanaged<CFString>?
+        var size = UInt32(MemoryLayout<Unmanaged<CFString>?>.size)
+        var where_ = address(selector)
+        guard AudioObjectGetPropertyData(id, &where_, 0, nil, &size, &value) == noErr else { return nil }
+        return value?.takeRetainedValue() as String?
     }
 }

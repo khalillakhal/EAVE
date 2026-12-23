@@ -38,6 +38,8 @@ struct Banner: Equatable {
     var symbol: String?
     var text: String
     var tint: Color
+    /// Battery of headphones that just connected, shown to the right of the notch.
+    var percent: Int?
 }
 
 final class BannerModel: ObservableObject {
@@ -45,7 +47,8 @@ final class BannerModel: ObservableObject {
     /// Incremented whenever the island should give a quick squish.
     @Published var pulse = 0
 
-    func show(symbol: String?, text: String, tint: Color = .white, seconds: Double = 4) {
+    @discardableResult
+    func show(symbol: String?, text: String, tint: Color = .white, seconds: Double = 4) -> UUID {
         let new = Banner(symbol: symbol, text: text, tint: tint)
         banner = new
         pulse += 1
@@ -53,6 +56,13 @@ final class BannerModel: ObservableObject {
             guard let self, self.banner?.id == new.id else { return }
             self.banner = nil
         }
+        return new.id
+    }
+
+    /// Adds a battery level to a banner, if it is still the one showing.
+    func setPercent(_ percent: Int, on id: UUID) {
+        guard banner?.id == id else { return }
+        banner?.percent = percent
     }
 
     func bump() {

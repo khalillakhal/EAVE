@@ -67,6 +67,7 @@ struct IslandView: View {
                    value: showsTimerBubble(media: media, countdown: countdown))
         .animation(.easeInOut(duration: 0.2), value: state.tab)
         .animation(.spring(response: 0.42, dampingFraction: 0.62), value: banners.banner?.id)
+        .animation(.easeInOut(duration: 0.25), value: banners.banner?.percent)
         .animation(.easeInOut(duration: 0.5), value: isPlaying)
         .onChange(of: banners.pulse) { _, _ in pulse() }
         .onChange(of: state.dropTargeted) { _, targeted in
@@ -130,7 +131,12 @@ struct IslandView: View {
                 }
 
                 Group {
-                    if activity == .timer {
+                    if let percent = banner?.percent {
+                        Text("\(percent)%")
+                            .foregroundStyle(percent <= 20 ? .red : .green)
+                            .fixedSize()
+                            .transition(.opacity)
+                    } else if activity == .timer {
                         Text(countdown.justFinished ? "Done" : clockString(countdown.remaining))
                             .foregroundStyle(.orange)
                     } else if isPlaying {
