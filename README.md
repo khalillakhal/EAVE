@@ -15,6 +15,21 @@ cd Eave
 This produces `build/Eave.app` and launches it. Move it to /Applications if you
 want to keep it. To quit, right-click the open island.
 
+## How to install
+
+You need a Mac with an Apple chip (M1 or newer) and macOS 14 or newer.
+
+1. [Download Eave.zip](https://github.com/khalillakhal/EAVE/releases/latest/download/Eave.zip) and double-click it.
+2. Move Eave to your **Applications** folder and open it.
+3. macOS will block it the first time, because Eave isn't registered with Apple. Close the
+   message without moving Eave to the Trash.
+4. Open **System Settings > Privacy & Security**, scroll down and click **Open Anyway** next to Eave.
+5. Click **Allow** when Eave asks to control Spotify or Music. Location is only used for the weather.
+
+Point at the notch to open Eave. To change page, swipe sideways with two fingers.
+To quit, right-click the open island.
+
+
 ## Permissions macOS will ask for
 
 - **Automation (Spotify / Music):** to read the current track and control playback.
